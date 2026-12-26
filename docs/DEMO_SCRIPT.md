@@ -97,7 +97,7 @@
 ### 镜头 7｜02:18 – 02:40（22s）工程亮点回顾（评委打分点）
 - **画面**：终端实时事件日志（`mood=jealous, obsession=...`）+ 测试通过画面 + 代码中 `one-token lookahead` 片段。可以用大字卡片打出 4 个关键词：`Speaks First` · `Real-time Barge-in` · `Mood & Obsession State` · `End-to-End Tests`。
 - **旁白**：
-  > "Under the hood: token-by-token streaming with a one-token lookahead keeps latency low while ending every turn cleanly. Interruptions abort the LLM stream and align her memory with what you actually heard. It runs offline in mock mode with zero API keys, and CI tests pass out of the box."
+  > "Under the hood: token-by-token streaming with a one-token lookahead keeps latency low while ending every turn cleanly. Interruptions abort the LLM stream and align her memory with what you actually heard. It runs offline in mock mode with zero API keys, and automated tests pass out of the box."
 
 ---
 

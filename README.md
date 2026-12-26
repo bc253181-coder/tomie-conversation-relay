@@ -167,6 +167,10 @@ LLM_PROVIDER=mock npm test
 
 ---
 
+### Optional GitHub Actions CI
+
+GitHub blocks OAuth tokens without the  scope from pushing  directly. A ready-to-use workflow is included at  — just copy it back into  from a browser or a workflow-scoped token if you want CI enabled.
+
 ## License & character disclaimer
 
 Source code is released under the **[MIT License](./LICENSE)**.
