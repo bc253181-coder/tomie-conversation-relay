@@ -1,0 +1,32 @@
+{
+  "name": "tomie-conversation-relay",
+  "version": "1.0.0",
+  "description": "Track 2 voice NPC: Tomie — an arrogant, dangerous English-speaking horror persona on Twilio Conversation Relay.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "make-call": "node scripts/make-call.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "twilio",
+    "conversation-relay",
+    "voice-npc",
+    "tomie",
+    "elevenlabs",
+    "openai"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^4.104.0",
+    "twilio": "^5.4.0",
+    "ws": "^8.18.0"
+  }
+}

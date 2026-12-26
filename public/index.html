@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOMIE — Live Call HUD</title>
+  <style>
+    :root {
+      --bg: #080507;
+      --panel: rgba(20, 10, 14, 0.88);
+      --crimson: #c31432;
+      --crimson-glow: rgba(195, 20, 50, 0.45);
+      --ivory: #f4ece8;
+      --muted: #9b8b90;
+      --border: rgba(195, 20, 50, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 18% 20%, rgba(120, 8, 28, 0.25), transparent 55%), var(--bg);
+      color: var(--ivory);
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      min-height: 100vh;
+      padding: 28px 34px;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 56px;
+      letter-spacing: 10px;
+      font-weight: 400;
+      color: var(--ivory);
+      text-shadow: 0 0 26px var(--crimson-glow);
+    }
+    h1 span { color: var(--crimson); }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 26px;
+      height: calc(100vh - 130px);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      backdrop-filter: blur(6px);
+    }
+    .label {
+      font-size: 11px;
+      letter-spacing: 2.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 26px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+    }
+    .dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #555; box-shadow: none;
+    }
+    .dot.live {
+      background: var(--crimson);
+      box-shadow: 0 0 14px var(--crimson);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 50% { opacity: 0.45; } }
+    .obs-num {
+      font-size: 54px;
+      font-family: Georgia, serif;
+      color: var(--crimson);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .bar {
+      height: 8px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 38%;
+      background: linear-gradient(90deg, #5c0918, var(--crimson));
+      transition: width 0.45s ease;
+    }
+    .mood-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border: 1px solid var(--crimson);
+      border-radius: 999px;
+      color: var(--ivory);
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 22px;
+      background: rgba(195, 20, 50, 0.14);
+      margin-bottom: 28px;
+      text-transform: capitalize;
+    }
+    .meta { font-size: 13px; color: var(--muted); line-height: 1.9; word-break: break-all; }
+    .keys { margin-top: 24px; padding-top: 18px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); line-height: 1.9; }
+    kbd {
+      background: #1e1216; border: 1px solid #4a2730; border-radius: 4px;
+      padding: 1px 6px; color: var(--ivory); font-family: monospace;
+    }
+    .transcript { display: flex; flex-direction: column; overflow-y: auto; gap: 16px; padding-right: 8px; }
+    .line { max-width: 88%; animation: fadeIn 0.3s ease; }
+    .line.tomie { align-self: flex-start; }
+    .line.caller { align-self: flex-end; text-align: right; }
+    .who { font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+    .line.tomie .who { color: var(--crimson); }
+    .bubble {
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 21px;
+      line-height: 1.45;
+    }
+    .line.tomie .bubble {
+      background: rgba(195, 20, 50, 0.13);
+      border-left: 3px solid var(--crimson);
+      font-family: Georgia, serif;
+      font-style: italic;
+    }
+    .line.caller .bubble {
+      background: rgba(255, 255, 255, 0.05);
+      border-right: 3px solid #6b5b60;
+      color: #ddd2d5;
+    }
+    .sys { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: 2px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TOMIE<span>.</span></h1>
+    <div class="sub">Track 2 Voice NPC &nbsp;·&nbsp; Twilio Conversation Relay &nbsp;·&nbsp; ElevenLabs v4</div>
+  </header>
+  <div class="grid">
+    <aside class="card">
+      <div class="label">Line Status</div>
+      <div class="status-row"><span id="dot" class="dot"></span><span id="statusText">WAITING FOR CALL</span></div>
+
+      <div class="label">Obsession Index</div>
+      <div class="obs-num"><span id="obs">38</span><small style="font-size:22px;color:#6f5c62;"> / 100</small></div>
+      <div class="bar"><div id="obsBar" class="bar-fill"></div></div>
+
+      <div class="label">Current Mood</div>
+      <div><span id="mood" class="mood-badge">intrigued</span></div>
+
+      <div class="meta">
+        Call SID: <span id="callSid">—</span><br />
+        From: <span id="fromNum">—</span><br />
+        Timer: <span id="timer">00:00</span><br />
+        Link: <span id="linkState">connecting…</span>
+      </div>
+
+      <div class="keys">
+        Live keypad controls:<br />
+        <kbd>1</kbd> provoke her patience &nbsp;·&nbsp; <kbd>9</kbd> graceful farewell + hangup<br />
+        Caller speech / DTMF interrupts TTS in real time.
+      </div>
+    </aside>
+
+    <main class="card transcript" id="transcript">
+      <div class="sys">LIVE TRANSCRIPT — SHE SPEAKS FIRST ON ANSWER</div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let callStartTs = null;
+    let timerInt = null;
+
+    function fmtTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setLive(isLive) {
+      $('dot').className = 'dot' + (isLive ? ' live' : '');
+      $('statusText').textContent = isLive ? 'LIVE — ON THE LINE' : 'CALL ENDED';
+    }
+
+    function addLine(who, text) {
+      const div = document.createElement('div');
+      div.className = 'line ' + who;
+      div.innerHTML = `<div class="who">${who === 'tomie' ? 'Tomie' : 'Caller'}</div><div class="bubble"></div>`;
+      div.querySelector('.bubble').textContent = text;
+      $('transcript').appendChild(div);
+      $('transcript').scrollTop = $('transcript').scrollHeight;
+    }
+
+    function applyMood(mood, obs) {
+      if (mood) $('mood').textContent = mood;
+      if (typeof obs === 'number') {
+        $('obs').textContent = obs;
+        $('obsBar').style.width = obs + '%';
+      }
+    }
+
+    function applyEvent(ev) {
+      if (ev.type === 'snapshot') {
+        const s = ev.snapshot;
+        applyMood(s.mood, s.obsession);
+        $('transcript').innerHTML = '';
+        (s.lines || []).forEach((l) => addLine(l.who, l.text));
+        if (s.status === 'live') {
+          setLive(true);
+          $('callSid').textContent = s.callSid || '—';
+          $('fromNum').textContent = s.from || '—';
+        } else {
+          $('statusText').textContent = 'WAITING FOR CALL';
+          $('dot').className = 'dot';
+        }
+        return;
+      }
+      if (ev.type === 'call_start') {
+        $('transcript').innerHTML = '';
+        setLive(true);
+        applyMood(ev.mood, ev.obsession);
+        $('callSid').textContent = ev.callSid;
+        $('fromNum').textContent = ev.from || '—';
+        callStartTs = Date.now();
+        clearInterval(timerInt);
+        timerInt = setInterval(() => $('timer').textContent = fmtTimer(Math.floor((Date.now() - callStartTs) / 1000)), 1000);
+        addLine('tomie', ev.greeting);
+      } else if (ev.type === 'caller' && ev.last !== false) {
+        addLine('caller', ev.text);
+      } else if (ev.type === 'tomie_sentence') {
+        addLine('tomie', ev.text);
+        applyMood(ev.mood, ev.obsession);
+      } else if (ev.type === 'mood') {
+        applyMood(ev.mood, ev.obsession);
+      } else if (ev.type === 'dtmf') {
+        const note = document.createElement('div');
+        note.className = 'sys';
+        note.textContent = `KEYPAD: ${ev.digit}`;
+        $('transcript').appendChild(note);
+      } else if (ev.type === 'call_end') {
+        setLive(false);
+        clearInterval(timerInt);
+      }
+    }
+
+    function connect() {
+      const ws = new WebSocket(`ws://${location.host}/events`);
+      ws.onopen = () => { $('linkState').textContent = 'LIVE LINK OK'; };
+      ws.onmessage = (e) => { try { applyEvent(JSON.parse(e.data)); } catch {} };
+      ws.onclose = () => {
+        $('linkState').textContent = 'reconnecting…';
+        setTimeout(connect, 1200);
+      };
+    }
+    connect();
+  </script>
+</body>
+</html>
